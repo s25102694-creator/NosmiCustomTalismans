@@ -5,6 +5,7 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.command.Command;
@@ -43,7 +44,7 @@ public class NosmiCustomTalismans extends JavaPlugin implements TabCompleter {
         if (getCommand("nct") != null) {
             getCommand("nct").setTabCompleter(this);
         }
-        getLogger().info("NosmiCustomTalismans v1.0 запущен!");
+        getLogger().info("NosmiCustomTalismans v1.1 запущен!");
     }
 
     private void loadTalismansFile() {
@@ -66,7 +67,6 @@ public class NosmiCustomTalismans extends JavaPlugin implements TabCompleter {
             e.printStackTrace();
         }
     }
-
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         String prefix = getConfig().getString("messages.prefix", "&#FFAA00[NCT] &f");
@@ -159,16 +159,19 @@ public class NosmiCustomTalismans extends JavaPlugin implements TabCompleter {
         sendHelp(sender);
         return true;
     }
+
     private void handleCreate(CommandSender sender, String[] args, String prefix) {
         if (args.length < 4) {
             sender.sendMessage(color(prefix + "&cПример: /nct создать krush \"&#FF0055Талик Крушителя\" +урон:4 +скорость:30% -хп:2"));
             return;
         }
 
-        String id = args[1].toLowerCase();
+        String id = args[1].toLowerCase().replaceAll("[^a-z0-9_]", "");
+        if (id.isEmpty()) id = "talisman_" + System.currentTimeMillis();
+
         List<String> tokens = parseQuotedArgs(Arrays.copyOfRange(args, 2, args.length));
         if (tokens.size() < 2) {
-            sender.sendMessage(color(prefix + "&cУкажите название в кавычках и хотя бы одну характеристику!"));
+            sender.sendMessage(color(prefix + "&cУкажите название и хотя бы одну характеристику!"));
             return;
         }
 
@@ -200,7 +203,6 @@ public class NosmiCustomTalismans extends JavaPlugin implements TabCompleter {
             p.getInventory().addItem(buildTalisman(id));
         }
     }
-
     public ItemStack buildTalisman(String id) {
         String path = "talismans." + id;
         String displayName = talismansConfig.getString(path + ".name", id);
@@ -253,7 +255,8 @@ public class NosmiCustomTalismans extends JavaPlugin implements TabCompleter {
                     ? AttributeModifier.Operation.ADD_SCALAR
                     : AttributeModifier.Operation.ADD_NUMBER;
 
-            NamespacedKey modKey = new NamespacedKey(this, id + "_" + cleanKey + "_" + (idx++));
+            String safeKeyName = ("nct_" + id + "_" + (idx++)).toLowerCase().replaceAll("[^a-z0-9_]", "");
+            NamespacedKey modKey = new NamespacedKey(this, safeKeyName);
             AttributeModifier modifier = new AttributeModifier(modKey, attrAmount, op, EquipmentSlotGroup.HAND);
             meta.addAttributeModifier(attr, modifier);
 
@@ -288,17 +291,19 @@ public class NosmiCustomTalismans extends JavaPlugin implements TabCompleter {
     }
 
     private Attribute mapAttribute(String key) {
-        return switch (key) {
-            case "урон", "damage" -> Attribute.ATTACK_DAMAGE;
-            case "скорость", "speed" -> Attribute.MOVEMENT_SPEED;
-            case "хп", "здоровье", "hp", "health" -> Attribute.MAX_HEALTH;
-            case "броня", "защита", "armor" -> Attribute.ARMOR;
-            case "твердость", "твёрдость", "toughness" -> Attribute.ARMOR_TOUGHNESS;
-            case "скорость_атаки", "атака", "attackspeed" -> Attribute.ATTACK_SPEED;
-            case "откидывание", "антиоткидывание", "knockback" -> Attribute.KNOCKBACK_RESISTANCE;
-            case "удача", "luck" -> Attribute.LUCK;
+        String mcId = switch (key) {
+            case "урон", "damage" -> "attack_damage";
+            case "скорость", "speed" -> "movement_speed";
+            case "хп", "здоровье", "hp", "health" -> "max_health";
+            case "броня", "защита", "armor" -> "armor";
+            case "твердость", "твёрдость", "toughness" -> "armor_toughness";
+            case "скорость_атаки", "атака", "attackspeed" -> "attack_speed";
+            case "откидывание", "антиоткидывание", "knockback" -> "knockback_resistance";
+            case "удача", "luck" -> "luck";
             default -> null;
         };
+        if (mcId == null) return null;
+        return Registry.ATTRIBUTE.get(NamespacedKey.minecraft(mcId));
     }
 
     private String mapRussianName(String key) {

@@ -1,0 +1,20 @@
+# Настройки оформления талисманов
+talisman-format:
+  header-lore:
+    - "&8Талисман | Nosmiworld"
+    - ""
+    - "&7Когда в руке:"
+  stat-line: " &8▪ %color%%sign%%value% &f%stat_name%"
+  footer-lore:
+    - ""
+    - "&8✦ Уникальный артефакт"
+  glow: true
+
+messages:
+  prefix: "&#FFAA00[NCT] &f"
+  no-perm: "&cУ вас нет прав!"
+  created: "&fТалисман &#00FF80%id% &f(%name%&f) успешно создан!"
+  given: "&fВы выдали талисман %name% &f(&e%amount% шт.&f) игроку &#FFAA00%player%&f!"
+  deleted: "&fТалисман &#FF5555%id% &fудалён!"
+  not-found: "&cТалисман с ID &e%id% &cне найден!"
+  reloaded: "&aКонфигурация и талисманы перезагружены!"

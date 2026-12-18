@@ -1,0 +1,13 @@
+name: NosmiCustomTalismans
+version: 1.0
+main: ru.nosmiworld.NosmiCustomTalismans
+api-version: '1.21'
+author: Nosmiworld
+commands:
+  nct:
+    description: Создание и выдача кастомных талисманов
+    permission: nct.admin
+permissions:
+  nct.admin:
+    description: Доступ к командам /nct
+    default: op
